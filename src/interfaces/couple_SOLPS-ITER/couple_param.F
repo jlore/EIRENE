@@ -285,7 +285,12 @@ cxpb Define some numbers needed by eirmod_extrab25
       nnmoli=nmoli
       nnioni=nioni
 !cank 960513
-      nnlimi=nlimi
+!c*** nnlimi is the offset B2.5 uses to address the standard surfaces in
+!c*** the shared surface tallies. Eirene stores those at nlim+i, and
+!c*** nlim = max(1,nlimi), so nnlimi must be nlim and not nlimi: with no
+!c*** additional surfaces (nlimi = 0) the two differ by the padding slot.
+!c*** The fort.44 file keeps using the true count nlimi (see write_f44).
+      nnlimi=nlim
       nnstsi=nstsi
 
 !cym get texta from local variable in find_param
