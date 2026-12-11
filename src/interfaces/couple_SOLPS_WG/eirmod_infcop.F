@@ -4008,6 +4008,7 @@ C
       REAL(DP), ALLOCATABLE :: SFETMP(:)
 cdr for species-dependent global particle balance
       REAL(DP) :: SSN(NFL), BALANN(NFL), TOTN(NFL), RN(NFL), FN
+      REAL(DP) :: FCIN
 cdr  sputter fluxes
       REAL(DP) :: SPAT(0:NATM,0:NSTRA), SPML(0:NMOL,0:NSTRA),
      .            SPIO(0:NION,0:NSTRA), SPPL(0:NPLS,0:NSTRA)
@@ -4175,10 +4176,14 @@ C  BALANCE CONTRIB. X-GRID REC. SOURCE
 ! NO NEIGHBOR ==> DOMAIN BOUNDARY
               IFC = IFCTRI(IS,ITRI)
               IF (IFC /= 0) THEN
-                SFEIN(IT)=SFEIN(IT)+FEIB(IFC)
-                SFEEN(IT)=SFEEN(IT)+FEEB(IFC)
+! Count flux from outside into the plasma grid as positive.  Preserve the
+! legacy sign when B2 supplied no physical-boundary orientation.
+                FCIN = FCORI_B(IFC)
+                IF (FCIN == 0._DP) FCIN = -1._DP
+                SFEIN(IT)=SFEIN(IT)-FCIN*FEIB(IFC)
+                SFEEN(IT)=SFEEN(IT)-FCIN*FEEB(IFC)
                 DO IFL=1,NFLA
-                  SFNIN(IT,IFL)=SFNIN(IT,IFL)+FNIB(IFC,IFL)
+                  SFNIN(IT,IFL)=SFNIN(IT,IFL)-FCIN*FNIB(IFC,IFL)
                 END DO
               END IF
             ELSE
@@ -4189,10 +4194,13 @@ C  BALANCE CONTRIB. X-GRID REC. SOURCE
               IF (IXTRI(JTRI) <= 0) THEN
                 JFC = IFCTRI(JS,JTRI)
                 IF (JFC /= 0) THEN
-                  SFEIN(IT)=SFEIN(IT)+FEIB(JFC)
-                  SFEEN(IT)=SFEEN(IT)+FEEB(JFC)
+! Count flux from the adjacent void triangle into the plasma as positive.
+                  FCIN = FCORI_B(JFC)
+                  IF (FCIN == 0._DP) FCIN = -1._DP
+                  SFEIN(IT)=SFEIN(IT)-FCIN*FEIB(JFC)
+                  SFEEN(IT)=SFEEN(IT)-FCIN*FEEB(JFC)
                   DO IFL=1,NFLA
-                    SFNIN(IT,IFL)=SFNIN(IT,IFL)+FNIB(JFC,IFL)
+                    SFNIN(IT,IFL)=SFNIN(IT,IFL)-FCIN*FNIB(JFC,IFL)
                   END DO
                 END IF
               END IF

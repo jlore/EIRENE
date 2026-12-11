@@ -19,6 +19,7 @@ C  PLASMA DATA: NI,TE,TI,VV,UU,PR,UP,RR,FNIX,FNIY.. (BRAAMS ---> EIRENE)
      &  bbxb(:), bbyb(:), bbzb(:),
      &  exb(:), eyb(:), ezb(:),
      &  fnib(:,:), feib(:), feeb(:),
+     &  fcori_b(:),
      &  vxb(:,:), vyb(:,:), vzb(:,:),
      &  uudiab(:,:), vvdiab(:,:),
      &  delta_sheathb(:)
@@ -81,6 +82,7 @@ C  PLASMA DATA: NI,TE,TI,VV,UU,PR,UP,RR,FNIX,FNIY.. (BRAAMS ---> EIRENE)
 
       ALLOCATE (FEIB(NFC))
       ALLOCATE (FEEB(NFC))
+      ALLOCATE (FCORI_B(NFC))
       ALLOCATE (FNIB(NFC,NFL))
       ALLOCATE (VXB(NFC,NFL))
       ALLOCATE (VYB(NFC,NFL))
@@ -199,6 +201,7 @@ C  PLASMA DATA: NI,TE,TI,VV,UU,PR,UP,RR,FNIX,FNIY.. (BRAAMS ---> EIRENE)
 
       DEALLOCATE (FEIB)
       DEALLOCATE (FEEB)
+      DEALLOCATE (FCORI_B)
       DEALLOCATE (FNIB)
       DEALLOCATE (VXB)
       DEALLOCATE (VYB)
@@ -270,6 +273,7 @@ C  PLASMA DATA: NI,TE,TI,VV,UU,PR,UP,RR,FNIX,FNIY.. (BRAAMS ---> EIRENE)
       FNIB    = 0.D0
       FEIB    = 0.D0
       FEEB    = 0.D0
+      FCORI_B = 0.D0
 
       VXB  = 0.D0
       VYB  = 0.D0
