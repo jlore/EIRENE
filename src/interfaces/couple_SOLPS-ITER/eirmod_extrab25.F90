@@ -142,10 +142,12 @@
       !c
       filename = fort_lc//'44'
       if (edition.ne.'    ') filename = trim(filename)//'.'//edition
-      write (iunout,*) 'Writing ',trim(filename)
+      if (EIRENE_OUTPUT_LEVEL_ORNL.ge.8) &
+        write (iunout,*) 'Writing ',trim(filename)
       NRED=(NPPLG-1)*(NCUTL-NCUTB)
       n2 = (ndxa-nred)*ndya
-      write (iunout,*) 'nred ',nred
+      if (EIRENE_OUTPUT_LEVEL_ORNL.ge.8) &
+        write (iunout,*) 'nred ',nred
       OPEN (UNIT=44,FILE=trim(FILENAME),ACCESS='SEQUENTIAL',FORM='FORMATTED') ! added 19980603 dpc
       rewind (44)
       WRITE(44,'(i4,2x,i4,2x,i8,2x,a40)') ndxa-nred,ndya,jvft44,get_Eir_hash()
@@ -478,7 +480,8 @@
       filename = fort_lc//'44_aver'
       if (edition.ne.'    ') filename = trim(filename)//'.'//edition
       if (aver_frac.ne.0._DP) then                                             !som 02.04.19
-        write (iunout,*) 'Writing ',trim(filename)
+        if (EIRENE_OUTPUT_LEVEL_ORNL.ge.8) &
+          write (iunout,*) 'Writing ',trim(filename)
         OPEN (UNIT=44,FILE=trim(filename),ACCESS='SEQUENTIAL',FORM='FORMATTED')
         rewind (44)
         WRITE(44,'(i4,2x,i4,2x,i8,2x,a40)') ndxa-nred,ndya,jvft44,get_Eir_hash()
@@ -559,7 +562,8 @@
 !c
         filename = fort_lc//'46'
         if (edition.ne.'    ') filename = trim(filename)//'.'//edition
-        write (iunout,*) 'Writing ',trim(filename)
+        if (EIRENE_OUTPUT_LEVEL_ORNL.ge.8) &
+          write (iunout,*) 'Writing ',trim(filename)
         OPEN (UNIT=46,FILE=trim(FILENAME),ACCESS='SEQUENTIAL',FORM='FORMATTED')
         rewind (46)
 
@@ -702,7 +706,8 @@
         if (aver_frac46.ne.0._DP) then ! average fluxes, som 02.04.2019
           filename = fort_lc//'46_aver'
           if (edition.ne.'    ') filename = trim(filename)//'.'//edition
-          write (iunout,*) 'Writing ',trim(filename)
+          if (EIRENE_OUTPUT_LEVEL_ORNL.ge.8) &
+            write (iunout,*) 'Writing ',trim(filename)
           OPEN (UNIT=46,FILE=trim(filename),ACCESS='SEQUENTIAL',FORM='FORMATTED')
           rewind (46)
           write(46,'(2x,i8,2x,a40)') jvft46, get_Eir_hash()
@@ -2191,7 +2196,9 @@
       emiss(:,:,1,1) = 0._dp
       emissmol(:,:,1,1) = 0._dp
       do i = 1, num_lines
-        write (iunout,*) 'in EXTRAB25_EMISSIVITY, line no. = ',i
+        if (EIRENE_OUTPUT_LEVEL_ORNL >= 8) then
+          write (iunout,*) 'in EXTRAB25_EMISSIVITY, line no. = ',i
+        end if
         if (mod_addv == 0) then
 ! storage saving mode:
 ! ADDV is overwritten when a new line comes, within a run.

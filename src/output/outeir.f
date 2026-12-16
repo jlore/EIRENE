@@ -28,6 +28,7 @@ C
       USE EIRMOD_CTEXT
       USE EIRMOD_COUTAU
       USE EIRMOD_CSPEI
+      USE EIRMOD_CINIT, ONLY: EIRENE_OUTPUT_LEVEL_ORNL
 
       IMPLICIT NONE
 C
@@ -2871,11 +2872,15 @@ C     ENDIF
   800 CONTINUE
 C
 C  TOTAL PUMPED FLUXES  800 -- 900
-      WRITE (iunout,*)
-     .  'SURFACES, AT WHICH TEST PARTICLES FLUXES ARE REDUCED'
+      IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.5) THEN
+        WRITE (iunout,*)
+     .    'SURFACES, AT WHICH TEST PARTICLES FLUXES ARE REDUCED'
+      ENDIF
       IF (LSPUMP) THEN
-        WRITE (iunout,'(1X,A5,1X,A8,A12)')
-     .        'NO.','SPECIES ',' PUMPED FLUX'
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.5) THEN
+          WRITE (iunout,'(1X,A5,1X,A8,A12)')
+     .          'NO.','SPECIES ',' PUMPED FLUX'
+        ENDIF
         PMPTOT = 0._DP
         DO J=1,NLIMPS
           JJ=J
@@ -2883,8 +2888,10 @@ C  TOTAL PUMPED FLUXES  800 -- 900
           SPA=0.D0
           DO IS=1,NSPTOT
             IF (SPUMP(IS,J).GT.0.) THEN
-              WRITE (iunout,'(1X,I5,1X,A8,1PE12.4)')
-     .               JJ,TEXTS(IS),SPUMP(IS,J)
+              IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.5) THEN
+                WRITE (iunout,'(1X,I5,1X,A8,1PE12.4)')
+     .                 JJ,TEXTS(IS),SPUMP(IS,J)
+              ENDIF
               SPA=SPA+SPUMP(IS,J)*NPRT(IS)
               PMPTOT(IS) = PMPTOT(IS) + SPUMP(IS,J)*NPRT(IS)
             ENDIF

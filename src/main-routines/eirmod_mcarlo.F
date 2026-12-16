@@ -27,6 +27,7 @@ cdr  via iterative loops or stepping.
       USE EIRMOD_CSDVI
       USE EIRMOD_COMPRT
       USE EIRMOD_CPES
+      USE EIRMOD_CINIT, ONLY: EIRENE_OUTPUT_LEVEL_ORNL
       USE EIRMOD_COMNNL
       USE EIRMOD_COMSOU
       USE EIRMOD_COMSPL
@@ -447,20 +448,23 @@ C
       CALL EIRENE_LEER(2)
       CALL EIRENE_MASAGE('LOOP OVER STRATA STARTS AT CPU TIME (SEC) :')
       CALL EIRENE_MASR1 ('STARTTIM',SECND)
-      CALL EIRENE_MASAGE('CPU TIME ASSIGNED TO STRATA (SEC) :')
-      IF (ALLOC.EQ.0.D0) THEN
-        CALL EIRENE_MASAGE('PROPORTIONAL NPTS(ISTRA)')
-      ELSEIF (ALLOC.EQ.1.) THEN
-        CALL EIRENE_MASAGE('PROPORTIONAL FLUX(ISTRA)')
-      ELSE
-        CALL EIRENE_MASAGE('WEIGHTED ALLOCATION BETWEEN NPTS AND FLUX')
-      ENDIF
-      DO 9 ISTRAI=1,NSTRAI
+      IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.5) THEN
+        CALL EIRENE_MASAGE('CPU TIME ASSIGNED TO STRATA (SEC) :')
+        IF (ALLOC.EQ.0.D0) THEN
+          CALL EIRENE_MASAGE('PROPORTIONAL NPTS(ISTRA)')
+        ELSEIF (ALLOC.EQ.1.) THEN
+          CALL EIRENE_MASAGE('PROPORTIONAL FLUX(ISTRA)')
+        ELSE
+          CALL EIRENE_MASAGE
+     .      ('WEIGHTED ALLOCATION BETWEEN NPTS AND FLUX')
+        ENDIF
+        DO 9 ISTRAI=1,NSTRAI
 CVKMPI        DELT=XTIM(ISTRAI)-XTIM(ISTRAI-1)
 CVKMPI        CALL EIRENE_MASJ1R ('STRATUM, TIME   ',ISTRAI,DELT)
-        CALL EIRENE_MASJ1R ('STRATUM, TIME   ',ISTRAI,XTIM(ISTRAI))
+          CALL EIRENE_MASJ1R ('STRATUM, TIME   ',ISTRAI,XTIM(ISTRAI))
 CVKMPI
-    9 CONTINUE
+    9   CONTINUE
+      ENDIF
       CALL EIRENE_LEER(2)
 C
 C  ASSIGN NUMBER OF PARTICLES TO BE STORED ON CENSUS, PROPORTIONAL
@@ -563,7 +567,9 @@ cdr  between the present and the previous cycle.
 
 cdr feb 2020
       if (any(ninitl(1:nstrai) .lt. 0)) then
-        write (iunout,*) 'negative random seeds found'
+        if (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) then
+          write (iunout,*) 'negative random seeds found'
+        endif
         if (nlcrr)
      .    write (iunout,*) 'correlated sampling turned off'
         nlcrr=.false.
@@ -572,7 +578,9 @@ cdr feb 2020
         do istr=1,nstrai
           ninimax = max(ninimax,ninitl(istr)+my_pe*10000)
         end do
-        write (iunout,*) 'largest preselected random seed ',ninimax
+        if (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) then
+          write (iunout,*) 'largest preselected random seed ',ninimax
+        endif
 cdr  0 (zero) is now a perfectly legal seed
         xmax=max(ninimax-1.0_dp,1._dp)
         ndigits=int(log10(xmax))
@@ -792,7 +800,9 @@ cdr              in total: only about different 80000 seeds left
             ELSE
               NINIST=NINITL(ISTRA)
             ENDIF
-            WRITE (iunout,*) 'NINITL(ISTRA) SET TO ',NINIST
+            if (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) then
+              WRITE (iunout,*) 'NINITL(ISTRA) SET TO ',NINIST
+            endif
             ISEED_ISTRA=RANSET_EIRENE(NINIST)
 
           ELSEIF (NINITL(ISTRA).EQ.0) THEN
@@ -881,9 +891,11 @@ C
 C
 C  LOCATE AND FOLLOW MC-PARTICLES
 C
-          CALL EIRENE_FTCRI(ISTRA,CIS)
-          CALL EIRENE_MASBOX
-     .     ('LAUNCH PARTICLES FOR STRATUM NUMBER ISTRA='//CIS)
+          IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+            CALL EIRENE_FTCRI(ISTRA,CIS)
+            CALL EIRENE_MASBOX
+     .       ('LAUNCH PARTICLES FOR STRATUM NUMBER ISTRA='//CIS)
+          ENDIF
 #if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
 !$OMP MASTER
 #endif
@@ -1379,16 +1391,19 @@ C
               WTOTE(ISTRA)=WTOTE(ISTRA)+WTOTP(JPLS,ISTRA)*NCHRGP(JPLS)
               WTT=WTT-WTOTP(JPLS,ISTRA)*NPRT(NSPAMI+JPLS)
   203       CONTINUE
-            CALL EIRENE_LEER(2)
-            WRITE (iunout,*) 'TOTAL WEIGHT OF PRIMARY SOURCE PARTICLES'
-            WRITE (iunout,*) 'BULK IONS, ATOMS, MOLECULES, TEST IONS'
-            CALL EIRENE_MASR5
-     .         ('WTPLS,WTATM,WTMOL,WTION,WTPHOT          ',
-     .           WTOTP(0,ISTRA),WTOTA(0,ISTRA),WTOTM(0,ISTRA),
-     .           WTOTI(0,ISTRA),WTOTPH(0,ISTRA))
-            WRITE (iunout,*) 'TOTAL NUMBER OF MONTE CARLO HISTORIES'
             IMCP=INT(XMCP(ISTRA))
-            CALL EIRENE_MASJ1 ('NPART   ',IMCP)
+            IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+              CALL EIRENE_LEER(2)
+              WRITE (iunout,*)
+     .          'TOTAL WEIGHT OF PRIMARY SOURCE PARTICLES'
+              WRITE (iunout,*) 'BULK IONS, ATOMS, MOLECULES, TEST IONS'
+              CALL EIRENE_MASR5
+     .           ('WTPLS,WTATM,WTMOL,WTION,WTPHOT          ',
+     .             WTOTP(0,ISTRA),WTOTA(0,ISTRA),WTOTM(0,ISTRA),
+     .             WTOTI(0,ISTRA),WTOTPH(0,ISTRA))
+              WRITE (iunout,*) 'TOTAL NUMBER OF MONTE CARLO HISTORIES'
+              CALL EIRENE_MASJ1 ('NPART   ',IMCP)
+            ENDIF
 C
 C
 C  SET SOME SCALING CONSTANTS

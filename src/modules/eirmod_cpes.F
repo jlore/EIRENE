@@ -6,6 +6,7 @@ cdr July 18  remove nsteff, redundant
       USE EIRMOD_PARMMOD, ONLY: IUNMEM, NSTRA
       USE EIRMOD_MPI, ONLY: MPI_COMM_NULL, MPI_SET_OWN_IO_UNIT
       USE EIRMOD_COMPRT, ONLY: IUNOUT
+      USE EIRMOD_CINIT, ONLY: EIRENE_OUTPUT_LEVEL_ORNL
       USE EIRMOD_COMUSR, ONLY: NPRLL
       USE EIRMOD_COMSOU
       USE EIRMOD_CAI
@@ -123,23 +124,23 @@ CVKMPI CORRESPONDENCE TABLE "STRATA VERSUS PROCESSOR"
 !> creates the communicator for all stratum leaders
       function create_leader_comm() result(comm)
         integer :: comm
-        if (my_pe==0) then
+        if (my_pe==0.and.eirene_output_level_ornl.ge.8) then
           write(iunout,*) 'Creating communicator for stratum leaders'
         end if
         comm = create_communicator(I_am_leader())
-      end function
+      end function create_leader_comm
 
 !> creates the communicators for PEs working on same stratum
       function create_stratum_comm(stratum_idx) result(comm)
         integer :: comm
         integer, intent(in) :: stratum_idx
-        if (my_pe==0) then
+        if (my_pe==0.and.eirene_output_level_ornl.ge.8) then
           write(iunout,*) 'Creating communicator within stratum ',
      &     stratum_idx
         end if
         comm = create_communicator(nparts_loc(stratum_idx)>0,
      &           stratum_leader(stratum_idx))
-      end function
+      end function create_stratum_comm
 
 !> creates a communicator for the PEs which call it with .true. argument
 !> It is a collective call: every PE in MPI_COMM_WORLD should call it together.
@@ -189,7 +190,7 @@ CVKMPI CORRESPONDENCE TABLE "STRATA VERSUS PROCESSOR"
      &         " is not a member of the new communicator"
           endif
         end if
-        if (my_pe == 0) then
+        if (my_pe==0.and.eirene_output_level_ornl.ge.8) then
           write(hlp_frm,'(a,i4,a)') '(1x,a,',max(n,1),'i5)'
           write(iunout,hlp_frm)
      &     'Creating group from ranks ', ranks_tmp(1:n)
@@ -206,7 +207,7 @@ CVKMPI CORRESPONDENCE TABLE "STRATA VERSUS PROCESSOR"
         !endif
         call mpi_group_free(group_world, ierr)
         call mpi_group_free(group, ierr)
-      end function
+      end function create_communicator
 
       !> frees all communicators
       subroutine free_communicators(nstra)
@@ -463,10 +464,12 @@ CVKMPI CORRESPONDENCE TABLE "STRATA VERSUS PROCESSOR"
      &     nparts_tmp, nstrai, MPI_INTEGER, 0, MPI_COMM_WORLD, ierr)
 
         if (my_pe==0) then
-          call eirene_leer(1)
-          write(iunout,*)
-     &     'Work distribution table (number of particles, ',
-     &     '# marks leader) ========'
+          if (eirene_output_level_ornl.ge.5) then
+            call eirene_leer(1)
+            write(iunout,*)
+     &       'Work distribution table (number of particles, ',
+     &       '# marks leader) ========'
+          end if
           ie = ((nstrai-1)/ncol)+1
           do it = 1, ie
             isa = (it-1)*ncol + 1
@@ -479,112 +482,117 @@ CVKMPI CORRESPONDENCE TABLE "STRATA VERSUS PROCESSOR"
               ise = it*ncol
             end if
             if (in.eq.0) cycle
-            if (it.eq.1) then
-              if (in.gt.1) then
-                write(hlp_fmt,'(a,i2,a)') '(A15,',in-1,'I9)'
-                write(iunout,hlp_fmt) ' PE  \ Strat  1', (k, k=2,in)
-              else
-                write(iunout,'(a)') ' PE  \ Strat  1'
-              end if
-            else
-              if (in.gt.1) then
-                write(hlp_fmt,'(a,i2,a)') '(A13,I2,',in-1,'I9)'
-                write(iunout,hlp_fmt) ' PE  \ Strat ', isa,
-     .           (k, k=isa+1,ise)
-              else
-                write(iunout,'(a13,i2)') ' PE  \ Strat ',isa
-              end if
-            end if
-            ch_tmp = '---------'
-            write(hlp_fmt,'(a,i2,a)') '(A7,',in,'A9)'
-            write(long_line,hlp_fmt) '-------',ch_tmp(isa:ise)
-            write(iunout,'(a)') trim(long_line)
-            write(hlp_fmt, '(a,i2,a)') '(I4,A3,',in,'A9)'
-            do k = 0, nprs-1
-              do j = isa, ise
-                if (stratum_leader(j)==k) then
-                  leader_mark = '#'
+            if (eirene_output_level_ornl.ge.5) then
+              if (it.eq.1) then
+                if (in.gt.1) then
+                  write(hlp_fmt,'(a,i2,a)') '(A15,',in-1,'I9)'
+                  write(iunout,hlp_fmt) ' PE  \ Strat  1', (k, k=2,in)
                 else
-                  leader_mark = ' '
-                endif
-                if (nparts_tmp(k*nstrai + j)>0) then
-                  write(ch_tmp(j), fmt='(I8,A1)')
-     &              nparts_tmp(k*nstrai+j),leader_mark
-                else
-                  write(ch_tmp(j), fmt='(A8,A1)') '        ',leader_mark
+                  write(iunout,'(a)') ' PE  \ Strat  1'
                 end if
+              else
+                if (in.gt.1) then
+                  write(hlp_fmt,'(a,i2,a)') '(A13,I2,',in-1,'I9)'
+                  write(iunout,hlp_fmt) ' PE  \ Strat ', isa,
+     .             (k, k=isa+1,ise)
+                else
+                  write(iunout,'(a13,i2)') ' PE  \ Strat ',isa
+                end if
+              end if
+              ch_tmp = '---------'
+              write(hlp_fmt,'(a,i2,a)') '(A7,',in,'A9)'
+              write(long_line,hlp_fmt) '-------',ch_tmp(isa:ise)
+              write(iunout,'(a)') trim(long_line)
+              write(hlp_fmt, '(a,i2,a)') '(I4,A3,',in,'A9)'
+              do k = 0, nprs-1
+                do j = isa, ise
+                  if (stratum_leader(j)==k) then
+                    leader_mark = '#'
+                  else
+                    leader_mark = ' '
+                  endif
+                  if (nparts_tmp(k*nstrai + j)>0) then
+                    write(ch_tmp(j), fmt='(I8,A1)')
+     &                nparts_tmp(k*nstrai+j),leader_mark
+                  else
+                    write(ch_tmp(j), fmt='(A8,A1)')
+     &                '        ',leader_mark
+                  end if
+                end do
+                write(iunout,hlp_fmt) k, ' | ', ch_tmp(isa:ise)
               end do
-              write(iunout,hlp_fmt) k, ' | ', ch_tmp(isa:ise)
-            end do
-            ch_tmp = '---------'
-            write(hlp_fmt,'(a,i2,a)') '(A7,',in,'A9)'
-            write(long_line,hlp_fmt) '-------',ch_tmp(isa:ise)
-            write(iunout,'(a)') trim(long_line)
-            do j = isa, ise
-              n = 0
-              do k = 0, nprs - 1
-                n = n + nparts_tmp(k*nstrai + j)
+              ch_tmp = '---------'
+              write(hlp_fmt,'(a,i2,a)') '(A7,',in,'A9)'
+              write(long_line,hlp_fmt) '-------',ch_tmp(isa:ise)
+              write(iunout,'(a)') trim(long_line)
+              do j = isa, ise
+                n = 0
+                do k = 0, nprs - 1
+                  n = n + nparts_tmp(k*nstrai + j)
+                end do
+                write(ch_tmp(j), fmt='(I8,A1)') n,' '
               end do
-              write(ch_tmp(j), fmt='(I8,A1)') n,' '
-            end do
-            write(hlp_fmt,'(a,i2,a)') '(A7,',in,'A9)'
-            write(long_line,hlp_fmt) ' sum | ', ch_tmp(isa:ise)
-            write(iunout,'(a)') trim(long_line)
-            call eirene_leer(1)
+              write(hlp_fmt,'(a,i2,a)') '(A7,',in,'A9)'
+              write(long_line,hlp_fmt) ' sum | ', ch_tmp(isa:ise)
+              write(iunout,'(a)') trim(long_line)
+              call eirene_leer(1)
+            end if
             if(allocated(throughput_pe_all) .or.
      &         allocated(throughput2)) then
-              call eirene_leer(1)
-              write(iunout,*)
-     .         'Work distribution (estimated working time',
-     &         ' in sec, # marks leader) ===='
-              do k = isa+1, ise
-                write(ch_tmp(k),fmt='(I9)') k
-              end do
-              if (it.eq.ie) then
-                write(ch_tmp(ise+1),fmt='(A)') '  |overhe'
-                write(ch_tmp(ise+2),fmt='(A)') 'ad|   sum'
-                if (it.eq.1) then
-                  write(hlp_fmt,'(a,i2,a)') '(A15,',in+1,'A9)'
-                  write(long_line,hlp_fmt) ' PE  \ Strat  1',
-     &             ch_tmp(isa+1:ise+2)
-                else
-                  write(hlp_fmt,'(a,i2,a)') '(A13,I2,',in+1,'A9)'
-                  write(long_line,hlp_fmt) ' PE  \ Strat ',isa,
-     &             ch_tmp(isa+1:ise+2)
-                end if
-              else
-                if (it.eq.1) then
-                  if (in.gt.1) then
-                    write(hlp_fmt,'(a,i2,a)') '(A15,',in-1,'A9)'
+              if (eirene_output_level_ornl.ge.5) then
+                call eirene_leer(1)
+                write(iunout,*)
+     .           'Work distribution (estimated working time',
+     &           ' in sec, # marks leader) ===='
+                do k = isa+1, ise
+                  write(ch_tmp(k),fmt='(I9)') k
+                end do
+                if (it.eq.ie) then
+                  write(ch_tmp(ise+1),fmt='(A)') '  |overhe'
+                  write(ch_tmp(ise+2),fmt='(A)') 'ad|   sum'
+                  if (it.eq.1) then
+                    write(hlp_fmt,'(a,i2,a)') '(A15,',in+1,'A9)'
                     write(long_line,hlp_fmt) ' PE  \ Strat  1',
-     &               ch_tmp(isa+1:ise)
+     &               ch_tmp(isa+1:ise+2)
                   else
-                    write(long_line,'(a)') ' PE \ Strat  1'
+                    write(hlp_fmt,'(a,i2,a)') '(A13,I2,',in+1,'A9)'
+                    write(long_line,hlp_fmt) ' PE  \ Strat ',isa,
+     &               ch_tmp(isa+1:ise+2)
                   end if
                 else
-                  if (in.gt.1) then
-                    write(hlp_fmt,'(a,i2,a)') '(A13,I2,',in-1,'A9)'
-                    write(long_line,hlp_fmt) ' PE  \ Strat ',isa,
-     &               ch_tmp(isa+1:ise)
+                  if (it.eq.1) then
+                    if (in.gt.1) then
+                      write(hlp_fmt,'(a,i2,a)') '(A15,',in-1,'A9)'
+                      write(long_line,hlp_fmt) ' PE  \ Strat  1',
+     &                 ch_tmp(isa+1:ise)
+                    else
+                      write(long_line,'(a)') ' PE \ Strat  1'
+                    end if
                   else
-                    write(long_line,'(a,i2)') ' PE  \ Strat ',isa
+                    if (in.gt.1) then
+                      write(hlp_fmt,'(a,i2,a)') '(A13,I2,',in-1,'A9)'
+                      write(long_line,hlp_fmt) ' PE  \ Strat ',isa,
+     &                 ch_tmp(isa+1:ise)
+                    else
+                      write(long_line,'(a,i2)') ' PE  \ Strat ',isa
+                    end if
                   end if
                 end if
-              end if
-              write(iunout,'(a)') trim(long_line)
-              ch_tmp = '---------'
-              if (it.eq.ie) then
-                write(hlp_fmt,'(a,i2,a)') '(A7,',in+2,'A9)'
-                write(long_line,hlp_fmt) '-------', ch_tmp(isa:ise+2)
-              else
-                write(hlp_fmt,'(a,i2,a)') '(A7,',in,'A9)'
-                write(long_line,hlp_fmt) '-------', ch_tmp(isa:ise)
-              end if
-              write(iunout,'(a)') trim(long_line)
-              if (it.eq.ie) then
-                write(hlp_fmt, '(a,i2,a)') '(I4,A3,',in+2,'A9)'
-              else
-                write(hlp_fmt, '(a,i2,a)') '(I4,A3,',in,'A9)'
+                write(iunout,'(a)') trim(long_line)
+                ch_tmp = '---------'
+                if (it.eq.ie) then
+                  write(hlp_fmt,'(a,i2,a)') '(A7,',in+2,'A9)'
+                  write(long_line,hlp_fmt) '-------', ch_tmp(isa:ise+2)
+                else
+                  write(hlp_fmt,'(a,i2,a)') '(A7,',in,'A9)'
+                  write(long_line,hlp_fmt) '-------', ch_tmp(isa:ise)
+                end if
+                write(iunout,'(a)') trim(long_line)
+                if (it.eq.ie) then
+                  write(hlp_fmt, '(a,i2,a)') '(I4,A3,',in+2,'A9)'
+                else
+                  write(hlp_fmt, '(a,i2,a)') '(I4,A3,',in,'A9)'
+                end if
               end if
               do k = 0, nprs-1
                 tot = 0.0_DP
@@ -642,13 +650,17 @@ c                   IMPROVED strategy
                   else
                     write(ch_tmp(ise+2),fmt='(A2,F7.2)') ' |', tot
                   end if
-                  write(iunout,hlp_fmt) k, ' | ', ch_tmp(isa:ise+2)
+                  if (eirene_output_level_ornl.ge.5)
+     &              write(iunout,hlp_fmt) k, ' | ',
+     &                                   ch_tmp(isa:ise+2)
                   time_pe(k) = tot
                 else
-                  write(iunout,hlp_fmt) k, ' | ', ch_tmp(isa:ise)
+                  if (eirene_output_level_ornl.ge.5)
+     &              write(iunout,hlp_fmt) k, ' | ', ch_tmp(isa:ise)
                 end if
               end do
-              call eirene_leer(1)
+              if (eirene_output_level_ornl.ge.5)
+     &          call eirene_leer(1)
               if (it.eq.ie) then
                 time_avg = sum(time_pe) / nprs
                 time_std = 0.0_DP
@@ -670,7 +682,7 @@ c                   IMPROVED strategy
             end if
           end do
         endif
-      end subroutine
+      end subroutine print_work_distribution_table
 
       subroutine set_index_shift !init_global_index
         use eirmod_comsou

@@ -37,7 +37,8 @@ cdr           It must be cleaned up and documented.
      >                         NLMOVIE, NLPLAS
       USE EIRMOD_CPLOT, ONLY: EIRENE_ALLOC_CPLOT, EIRENE_DEALLOC_CPLOT,
      >                        IRAPS, NRAPS, PLIDL, PLTSRC, PLHST
-      USE EIRMOD_CINIT, ONLY: EIRENE_ALLOC_CINIT, EIRENE_DEALLOC_CINIT
+      USE EIRMOD_CINIT, ONLY: EIRENE_ALLOC_CINIT, EIRENE_DEALLOC_CINIT,
+     .                        EIRENE_OUTPUT_LEVEL_ORNL
       USE EIRMOD_CUPD, ONLY: EIRENE_ALLOC_CUPD, EIRENE_DEALLOC_CUPD
       USE EIRMOD_COMSIG, ONLY: EIRENE_DEALLOC_COMSIG, NCHORI
       USE EIRMOD_CPOLYG, ONLY: EIRENE_ALLOC_CPOLYG,
@@ -232,9 +233,13 @@ cdr  MPI: DEFINE OUTPUT STREAMS FOR OTHER PROCESSORS
           if (my_pe.ne.0 .and. .not.LOUTAPP) rewind (iunout)
         end if
 
-        write (iunout,*) 'NPRS, EIRENE_NTHREADS ', NPRS, EIRENE_NTHREADS
-        write (iunout,*) 'MY_PE, EIRENE_ITHREAD ', MY_PE, EIRENE_ITHREAD
-        call eirene_leer(1)
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+          write (iunout,*) 'NPRS, EIRENE_NTHREADS ',
+     .                     NPRS, EIRENE_NTHREADS
+          write (iunout,*) 'MY_PE, EIRENE_ITHREAD ',
+     .                     MY_PE, EIRENE_ITHREAD
+          call eirene_leer(1)
+        ENDIF
 
 #if ( !defined(USE_EXT_OPENMP) && defined(USE_OPENMP) )
 !$OMP END PARALLEL

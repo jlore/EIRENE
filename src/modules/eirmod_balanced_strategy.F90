@@ -15,6 +15,7 @@ module eirmod_balanced_strategy
 ! will give less optimal results.
 !
   use eirmod_precision
+  use eirmod_cinit, only: EIRENE_OUTPUT_LEVEL_ORNL
   use eirmod_comprt &
    , only: iunout
   use eirmod_comsou &
@@ -215,7 +216,9 @@ module eirmod_balanced_strategy
     if (nprs == 1) return ! nothing to optimize for serial mode
 
     if(my_pe==0) then
-      write(iunout,*) 'Optimizing workload distribution'
+      if (EIRENE_OUTPUT_LEVEL_ORNL.ge.5) then
+        write(iunout,*) 'Optimizing workload distribution'
+      endif
     endif
 
     ! For each PE and stratum we estimate the throghput and the time to execute
@@ -314,7 +317,9 @@ module eirmod_balanced_strategy
           endif
         end do
       end do
-      write(iunout,*) 'Work distribution table optimized in ', n, ' steps'
+      if (EIRENE_OUTPUT_LEVEL_ORNL.ge.5) then
+        write(iunout,*) 'Work distribution table optimized in ', n, ' steps'
+      endif
     endif
     ! Stratum_leader, npestr, nparts_loc are the main output
     call mpi_bcast(stratum_leader, nstrai, MPI_INTEGER, 0, MPI_COMM_WORLD, ierr)
@@ -452,8 +457,10 @@ module eirmod_balanced_strategy
       ! Now we can give an estimate for the missing throughput values
       do k = 1, nstrai
         if (throughput(k) == 0.0D0) then
-          write(iunout,*) 'No throughput measurement for stratum ',k, &
-                     ', assuming average value.'
+          if (EIRENE_OUTPUT_LEVEL_ORNL.ge.5) then
+            write(iunout,*) 'No throughput measurement for stratum ',k, &
+                       ', assuming average value.'
+          endif
           throughput_strat_avg(k) = throughput_avg
           throughput(k) = throughput_avg * nprs
           ! we multiply by nprs, because throughput(k) is not an average but

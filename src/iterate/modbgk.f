@@ -129,7 +129,9 @@ C   GBGKV == BGKV EVERYWHERE
 C
 C
       CALL EIRENE_LEER(3)
-      WRITE (iunout,*) 'MODBGK CALLED AFTER ITERATION IITER= ',IITER
+      IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+        WRITE (iunout,*) 'MODBGK CALLED AFTER ITERATION IITER= ',IITER
+      ENDIF
       CALL EIRENE_LEER(3)
 C
       IF (NFILEL.EQ.0) THEN
@@ -645,14 +647,17 @@ c
           CYCLE
         ENDIF
 
-        WRITE (iunout,*) 'PARTICLE, MOMENTUM AND ENERGY EXCHANGE RATES'
-        CALL EIRENE_LEER(1)
-        CALL EIRENE_MASR1('RATN [A]',RATN*ELCHA)
-        WRITE (iunout,'(1X,A15,3X,3(1PE12.4))') 'RATM [A g cm/s]',
-     .                    RATM(1)*ELCHA*CNDYN,
-     .                    RATM(2)*ELCHA*CNDYN,RATM(3)*ELCHA*CNDYN
-        CALL EIRENE_MASR1('RATE [W]',RATE*ELCHA)
-        CALL EIRENE_LEER(2)
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+          WRITE (iunout,*)
+     .      'PARTICLE, MOMENTUM AND ENERGY EXCHANGE RATES'
+          CALL EIRENE_LEER(1)
+          CALL EIRENE_MASR1('RATN [A]',RATN*ELCHA)
+          WRITE (iunout,'(1X,A15,3X,3(1PE12.4))') 'RATM [A g cm/s]',
+     .                      RATM(1)*ELCHA*CNDYN,
+     .                      RATM(2)*ELCHA*CNDYN,RATM(3)*ELCHA*CNDYN
+          CALL EIRENE_MASR1('RATE [W]',RATE*ELCHA)
+          CALL EIRENE_LEER(2)
+        ENDIF
         WRITE (iunout,*) 'RESIDUA (1/SEC)'
         CALL EIRENE_LEER(1)
         CALL EIRENE_MASR1('RESN=   ',RESN/(RRN+EPS60))
@@ -660,17 +665,19 @@ C       CALL EIRENE_MASR3('RESM=                   ',RATM(1)/(RRM+EPS60),
 C    .                   ,RATM(2)/(RRM+EPS60),RATM(3)/(RRM+EPS60))
         CALL EIRENE_MASR1('RESE=   ',RESE/(RRE+EPS60))
         CALL EIRENE_LEER(1)
-        WRITE (iunout,*) 'TOTAL PARAMETER CHANGES:'
-        WRITE (IUNOUT,*) 'TOTAL NO. OF IPLS PARTICLES [1]'
-        CALL EIRENE_MASR3('RESDEN: TOT, DEL, REL   ',
-     .                     RRN, RESDEN, RESDEN/(RRN+EPS30))
-        WRITE (IUNOUT,*) 'TOTAL ENERGY CONTENT OF IPLS PARTICLES [eV]'
-        CALL EIRENE_MASR3('RESENE: TOT, DEL, REL   ',
-     .                     RRE, RESENE, RESENE/(RRE+EPS30))
-        WRITE (IUNOUT,*) 'TOTAL MOMENTUM OF IPLS PARTICLES [g cm/s]'
-        CALL EIRENE_MASR1('RESMOM: ',RESMOM)
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+          WRITE (iunout,*) 'TOTAL PARAMETER CHANGES:'
+          WRITE (IUNOUT,*) 'TOTAL NO. OF IPLS PARTICLES [1]'
+          CALL EIRENE_MASR3('RESDEN: TOT, DEL, REL   ',
+     .                       RRN, RESDEN, RESDEN/(RRN+EPS30))
+          WRITE (IUNOUT,*) 'TOTAL ENERGY CONTENT OF IPLS PARTICLES [eV]'
+          CALL EIRENE_MASR3('RESENE: TOT, DEL, REL   ',
+     .                       RRE, RESENE, RESENE/(RRE+EPS30))
+          WRITE (IUNOUT,*) 'TOTAL MOMENTUM OF IPLS PARTICLES [g cm/s]'
+          CALL EIRENE_MASR1('RESMOM: ',RESMOM)
 
-        CALL EIRENE_LEER(2)
+          CALL EIRENE_LEER(2)
+        ENDIF
 C
 C.................................................................
  1000 CONTINUE  ! IPLS LOOP
@@ -747,7 +754,9 @@ c  these virtual species are: ipls=npls_fix+1,npls, whereas the
 c  species 1:npls_fix are kept constant or are only modified by external
 c  plasma code.  Default: npls_fix=0
 C
-      write (iunout,*) 'modbgk: plasma_deriv after set virt. spec'
+      IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+        write (iunout,*) 'modbgk: plasma_deriv after set virt. spec'
+      ENDIF
       CALL EIRENE_PLASMA_DERIV(0)
 C
 C .........................................................................
@@ -892,7 +901,9 @@ C
 cdr   plasma_deriv must not use target PLASMA_BCKGRND (e.g. DIINTF )
 cdr   because plasma_bckgrnd are the final, not the temporary, parameters.
 
-      write (iunout,*) 'modbgk: plasma_deriv after temp. virt. specs.'
+      IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+        write (iunout,*) 'modbgk: plasma_deriv after temp. virt. specs.'
+      ENDIF
       CALL EIRENE_PLASMA_DERIV(0)
 
 cdr  save lgvac from temporary background, for later symmetrisation
@@ -987,7 +998,9 @@ cdr
 
 C
       CALL EIRENE_PLASMA
-      write (iunout,*) 'modbgk: plasma_deriv after final call plasma'
+      IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+        write (iunout,*) 'modbgk: plasma_deriv after final call plasma'
+      ENDIF
       CALL EIRENE_PLASMA_DERIV(0)
 
 CDR:  NOW WE MAY HAVE WRECKED LGVAC FOR field particles IPLS1 and IPLS2
@@ -1005,7 +1018,9 @@ cdr But only once!
           lgvac(:,ipls2)=lsave(:,ipls2).or.lgvac(:,ipls2)
           lgvac(:,ipls1)=lsave(:,ipls1).or.lgvac(:,ipls1)
           mark(ipls2)=0
-          write (iunout,*) 'modbgk: lgvac symmetrized ',ipls1,ipls2
+          IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+            write (iunout,*) 'modbgk: lgvac symmetrized ',ipls1,ipls2
+          ENDIF
           nfla_virt = nfla_virt + 2
           nfla_ipls(nfla_virt) = ipls1
           nfla_ipls(nfla_virt+1) = ipls2

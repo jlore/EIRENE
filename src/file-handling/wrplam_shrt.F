@@ -37,7 +37,7 @@ c
 
       USE EIRMOD_PRECISION, ONLY: DP
       USE EIRMOD_PARMMOD, ONLY: IFOFF, NRAD, NPLS
-      USE EIRMOD_CINIT, ONLY: FORT
+      USE EIRMOD_CINIT, ONLY: FORT, EIRENE_OUTPUT_LEVEL_ORNL
       USE EIRMOD_COMUSR, ONLY: NPLSI, TIIN, DIIN, VXIN, VYIN, VZIN,
      .                         NPLS_FIX
       USE EIRMOD_COMPRT, ONLY: IUNOUT
@@ -62,7 +62,9 @@ cdr  Should only be written in modbgk, modphot, tmstep, etc.. routines
      R                               RTAB(:,:), ETAB(:,:)
       EXTERNAL :: EIRENE_LEER
 
-      write (iunout,*) 'WRPLAM_SHRT called from ',calledfrom
+      IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+        write (iunout,*) 'WRPLAM_SHRT called from ',calledfrom
+      ENDIF
 
 cdr  We need to verify somehow, that NLSHRT13 is the same still as it
 cdr  was when writing FORT.13
@@ -153,9 +155,11 @@ c  nfla_virt is not a pointer to some target
         RETURN
       ELSE
 
-        WRITE(iunout,'(1A,2i6)')
-     w         ' WRPLAM_SHRT: NFLA_VIRT, NREA_VIRT = ',
-     w          nfla_virt,nrea_virt
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+          WRITE(iunout,'(1A,2i6)')
+     w           ' WRPLAM_SHRT: NFLA_VIRT, NREA_VIRT = ',
+     w            nfla_virt,nrea_virt
+        ENDIF
 
       END IF
 
@@ -267,7 +271,8 @@ C .......................................................................
       SUBROUTINE EIRENE_RPLAM_SHRT(TRCFLE,CALLEDFROM)
       USE EIRMOD_PRECISION, ONLY: DP
       USE EIRMOD_PARMMOD, ONLY: IFOFF, NRAD, NPLS
-      USE EIRMOD_CINIT, ONLY: FORT, FORT_LC
+      USE EIRMOD_CINIT, ONLY: FORT, FORT_LC,
+     .                        EIRENE_OUTPUT_LEVEL_ORNL
       USE EIRMOD_COMUSR, ONLY: NPLSI, TIIN, DIIN, VXIN, VYIN, VZIN,
      .                         NPLS_FIX
       USE EIRMOD_COMPRT, ONLY: IUNOUT
@@ -303,7 +308,9 @@ C ........................................................................
         OPEN (UNIT=13+ifoff,ACCESS='SEQUENTIAL',FORM='UNFORMATTED',
      o        STATUS='OLD',IOSTAT=IO)
 #endif
-        write (iunout,*) 'RPLAM_SHRT called from ',calledfrom
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+          write (iunout,*) 'RPLAM_SHRT called from ',calledfrom
+        ENDIF
         IF(IO.NE.0) THEN
           CALL EIRENE_LEER(1)
           WRITE(iunout,*)

@@ -632,10 +632,12 @@ c
               ENDIF
 
               SORWGT(IVL,ISTRA)=SUMN
-              CALL EIRENE_LEER(1)
-              WRITE (iunout,*) 'SUB-STRATUM WEIGHT REDEFINED'
-              CALL EIRENE_MASJ2R
-     .          ('IVOLSI,ISTRA,SORWGT     ',IVOLSI,ISTRA,SUMN)
+              if (EIRENE_OUTPUT_LEVEL_ORNL.GE.8.OR.TRCSOU) then
+                CALL EIRENE_LEER(1)
+                WRITE (iunout,*) 'SUB-STRATUM WEIGHT REDEFINED'
+                CALL EIRENE_MASJ2R
+     .            ('IVOLSI,ISTRA,SORWGT     ',IVOLSI,ISTRA,SUMN)
+              endif
               IF (TRCSOU) THEN
                 CALL EIRENE_MASJ3 ('IRRC,IPLS,ICMX          ',
      .                              IRC ,IPLS,ICC)
@@ -650,10 +652,12 @@ cdr  sum over sub-strata
 C
           IF (SUMNT.GT.0.D0) THEN
             FLUX(ISTRA)=SUMNT
-            WRITE (iunout,*) 'SOURCE STRENGTH REDEFINED'
-            CALL EIRENE_MASJR2('ISTRA, FLUX, EIFLUX     ',
-     .                          ISTRA, FLUX(ISTRA), SUMEIT)
-            CALL EIRENE_LEER(1)
+            if (EIRENE_OUTPUT_LEVEL_ORNL.GE.8.OR.TRCSOU) then
+              WRITE (iunout,*) 'SOURCE STRENGTH REDEFINED'
+              CALL EIRENE_MASJR2('ISTRA, FLUX, EIFLUX     ',
+     .                            ISTRA, FLUX(ISTRA), SUMEIT)
+              CALL EIRENE_LEER(1)
+            endif
           ELSE
             FLUX(ISTRA)=0.D0
             WRITE (iunout,*) 'SOURCE ISTRA= ',ISTRA,' TURNED OFF '

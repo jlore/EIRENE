@@ -22,6 +22,7 @@ C
       USE EIRMOD_CGRID, ONLY : NSBOX
       USE EIRMOD_CZT1
       USE EIRMOD_PHOTON
+      USE EIRMOD_CINIT, ONLY: EIRENE_OUTPUT_LEVEL_ORNL
 
       IMPLICIT NONE
 
@@ -70,7 +71,9 @@ C
       ELSE  ! (ical.ne.0)
 
 cdr Now we have ICAL /=0
-        write (iunout,*) 'setamd(ical) ',ical
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+          write (iunout,*) 'setamd(ical) ',ical
+        ENDIF
 
         CALL EIRENE_INIT_CMDTA(2)
 

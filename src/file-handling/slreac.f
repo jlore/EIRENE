@@ -283,12 +283,14 @@ C
      w                 "IR,FILNAM,H123,REAC,CRC",IR,FILNAM,H123,
      w                  REAC(1:LEN_TRIM(REAC)),CRC !VK
 
-      WRITE (IUNOUT,*) 'SLREAC CALLED'
-      WRITE (IUNOUT,*) 'IR ',IR
-      WRITE (IUNOUT,*) 'FILNAM ',FILNAM
-      WRITE (IUNOUT,*) 'H123 ',H123
-      WRITE (IUNOUT,*) 'REAC ',REAC
-      CALL EIRENE_LEER(1)
+      IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8.OR.TRCAMD) THEN
+        WRITE (IUNOUT,*) 'SLREAC CALLED'
+        WRITE (IUNOUT,*) 'IR ',IR
+        WRITE (IUNOUT,*) 'FILNAM ',FILNAM
+        WRITE (IUNOUT,*) 'H123 ',H123
+        WRITE (IUNOUT,*) 'REAC ',REAC
+        CALL EIRENE_LEER(1)
+      ENDIF
 C
 ! defining backslash character
       BACK=ACHAR(92)

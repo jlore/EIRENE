@@ -117,6 +117,7 @@ C>   processes to one stratum.
       USE EIRMOD_PRECISION, ONLY: DP
       USE EIRMOD_PARMMOD, ONLY: NSTRA
       USE EIRMOD_CAI, ONLY: XMCT
+      USE EIRMOD_CINIT, ONLY: EIRENE_OUTPUT_LEVEL_ORNL
       USE EIRMOD_CCONA, ONLY: EPS30
       USE EIRMOD_CPES, ONLY: NPESTA, NPESTR, NPRS, PROCFORSTRA,
      .                       NPARTS_LOC, MY_PE,
@@ -199,13 +200,15 @@ C>   processes to one stratum.
         END DO
 
         xtim(0) = sum(xtim(1:nstra))
-        CALL EIRENE_MASAGE
-     .    ('REDEFINED CPU TIME ASSIGNED TO STRATA (SEC) :')
-        DO ISTRA=1,NSTRA
-          CALL EIRENE_MASJ2R ('STRATUM, NPTS, TIME     ',
-     .                         ISTRA,NPTS(ISTRA),XTIM(ISTRA))
-        END DO
-        CALL EIRENE_LEER(1)
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.5) THEN
+          CALL EIRENE_MASAGE
+     .      ('REDEFINED CPU TIME ASSIGNED TO STRATA (SEC) :')
+          DO ISTRA=1,NSTRA
+            CALL EIRENE_MASJ2R ('STRATUM, NPTS, TIME     ',
+     .                           ISTRA,NPTS(ISTRA),XTIM(ISTRA))
+          END DO
+          CALL EIRENE_LEER(1)
+        ENDIF
 
       ELSE
 
@@ -363,12 +366,14 @@ C independent of parallelisation (strong scaling approach):
         end do
 
         XTIM(1:NSTRA) = XX1
-        CALL EIRENE_LEER(1)
-        CALL EIRENE_MASAGE
-     .    ('REDEFINED CPU TIME ASSIGNED TO STRATA (SEC) :')
-        DO ISTRA=1,NSTRA
-          CALL EIRENE_MASJ1R ('STRATUM, TIME   ',ISTRA,XTIM(ISTRA))
-        END DO
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.5) THEN
+          CALL EIRENE_LEER(1)
+          CALL EIRENE_MASAGE
+     .      ('REDEFINED CPU TIME ASSIGNED TO STRATA (SEC) :')
+          DO ISTRA=1,NSTRA
+            CALL EIRENE_MASJ1R ('STRATUM, TIME   ',ISTRA,XTIM(ISTRA))
+          END DO
+        ENDIF
 
       END IF
 

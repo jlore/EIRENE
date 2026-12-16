@@ -19,6 +19,11 @@ cdr dec 20 : remove unused PHTNEW file
       IMPLICIT NONE
 
       PRIVATE
+C
+C B2 sets the verbosity for optional EIRENE text diagnostics.
+C Other callers retain full diagnostic output by default.
+      INTEGER, PUBLIC, SAVE :: EIRENE_OUTPUT_LEVEL_ORNL = 10
+C
 CDR FOR DIRECT TRANSFER OF INFO FROM FIND_PARAM.F INTO INPUT.F
       INTEGER, PUBLIC, SAVE :: INDPRO2_SAVE
 

@@ -24,6 +24,7 @@ C
       USE EIRMOD_CESTIM
       USE EIRMOD_CSPEZ
       USE EIRMOD_CCOUPL
+      USE EIRMOD_CINIT, ONLY: EIRENE_OUTPUT_LEVEL_ORNL
 
       IMPLICIT NONE
 
@@ -61,9 +62,11 @@ cdr  optional: also finer rescaling per species
 C
       IF (.NOT.NLSCL) THEN
 
-        CALL EIRENE_LEER(1)
-        WRITE (iunout,*) 'NO RESCALING DONE (NLSCL=FALSE)'
-        CALL EIRENE_LEER(2)
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+          CALL EIRENE_LEER(1)
+          WRITE (iunout,*) 'NO RESCALING DONE (NLSCL=FALSE)'
+          CALL EIRENE_LEER(2)
+        ENDIF
 
       ELSEIF (NLSCL) THEN
 
@@ -78,17 +81,19 @@ C
           FISCL(:,ISTRA) = FION(0)
           FPHSCL(:,ISTRA)= FPHOT(0)
         END IF
-        call eirene_leer(1)
-        write (iunout,*) 'ISTRA = ',ISTRA
-        write (hlp_frm,'(a,i2,a)') '(a,',NATM+1,'f15.8)'
-        write (iunout,hlp_frm) 'FASCL = ',FASCL(:,ISTRA)
-        write (hlp_frm,'(a,i2,a)') '(a,',NMOL+1,'f15.8)'
-        write (iunout,hlp_frm) 'FMSCL = ',FMSCL(:,ISTRA)
-        write (hlp_frm,'(a,i2,a)') '(a,',NION+1,'f15.8)'
-        write (iunout,hlp_frm) 'FISCL = ',FISCL(:,ISTRA)
-        write (hlp_frm,'(a,i2,a)') '(a,',NPHOT+1,'f15.8)'
-        write (iunout,hlp_frm) 'FPHSCL= ',FPHSCL(:,ISTRA)
-        CALL EIRENE_LEER(2)
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+          call eirene_leer(1)
+          write (iunout,*) 'ISTRA = ',ISTRA
+          write (hlp_frm,'(a,i2,a)') '(a,',NATM+1,'f15.8)'
+          write (iunout,hlp_frm) 'FASCL = ',FASCL(:,ISTRA)
+          write (hlp_frm,'(a,i2,a)') '(a,',NMOL+1,'f15.8)'
+          write (iunout,hlp_frm) 'FMSCL = ',FMSCL(:,ISTRA)
+          write (hlp_frm,'(a,i2,a)') '(a,',NION+1,'f15.8)'
+          write (iunout,hlp_frm) 'FISCL = ',FISCL(:,ISTRA)
+          write (hlp_frm,'(a,i2,a)') '(a,',NPHOT+1,'f15.8)'
+          write (iunout,hlp_frm) 'FPHSCL= ',FPHSCL(:,ISTRA)
+          CALL EIRENE_LEER(2)
+        ENDIF
 C
 C  CARRY OUT SCALING OF VOLUME AND SURFACE TALLIES, RESP.
 C
@@ -2455,7 +2460,7 @@ C
           ESTIML(ISPC)%SPCS = ESTIML(ISPC)%SPCS * FADD
         END DO
 C
-        IF (NLSPCSCL_ON) THEN
+        IF (NLSPCSCL_ON.AND.EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
           CALL EIRENE_LEER(1)
           WRITE (iunout,*) 'RESCALING OF TRACKLENGTH TALLIES COMPLETED'
           WRITE (iunout,*) 'RESCALING FACTORS:'

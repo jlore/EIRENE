@@ -4,6 +4,7 @@
 module eirmod_improved_strategy
 
   use eirmod_precision
+  use eirmod_cinit, only: EIRENE_OUTPUT_LEVEL_ORNL
   use eirmod_comprt, only: iunout
   use eirmod_comsou, only: npts, nstrai
   use eirmod_parmmod, only: nstra
@@ -202,7 +203,9 @@ module eirmod_improved_strategy
     if (nprs == 1) return ! nothing to optimize for serial mode
 
     if (my_pe == 0) then
-      write(iunout,*) 'Optimizing workload distribution'
+      if (EIRENE_OUTPUT_LEVEL_ORNL.ge.5) then
+        write(iunout,*) 'Optimizing workload distribution'
+      endif
     endif
 
     ! obtain the performace counters

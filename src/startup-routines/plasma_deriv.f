@@ -191,7 +191,9 @@ cdr june 23: testing b_perp via input, rather than default
       JFEX2MX = 0
 
 cdr
-      write (iunout,*) 'plasma deriv called ', icall
+      IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+        write (iunout,*) 'plasma deriv called ', icall
+      ENDIF
       tpb1 = EIRENE_second_own()
       IBS = 0
 cdr  hidden link: this seems to be assuming that nlshrt13=f.
@@ -810,8 +812,10 @@ cdr  use the default setting
           byperp(j)=byp
         endif
        END DO  ! NSBOX
-       write (iunout,*) 'B_PERP available in ICO1 cells ',ico1,nsbox
-       write (iunout,*) 'B_PERP sign changed in ICO2 cells ',ico2
+       IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+         write (iunout,*) 'B_PERP available in ICO1 cells ',ico1,nsbox
+         write (iunout,*) 'B_PERP sign changed in ICO2 cells ',ico2
+       ENDIF
       END IF
 
       DO 5103 J=1,NSBOX

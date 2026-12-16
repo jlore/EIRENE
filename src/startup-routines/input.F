@@ -237,18 +237,22 @@ C  UNIT NUMBERS COME FROM FIND_PARAM
 C
       TPB1=EIRENE_SECOND_OWN()
       IF (IITER.GT.1) THEN
-        CALL EIRENE_LEER(2)
-        CALL EIRENE_MASJ1('IITER   ',IITER)
-        CALL EIRENE_MASBOX
-     .   ('NEXT ITERATION STARTS, SKIP READING INPUT FILE')
+        if (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) then
+          CALL EIRENE_LEER(2)
+          CALL EIRENE_MASJ1('IITER   ',IITER)
+          CALL EIRENE_MASBOX
+     .     ('NEXT ITERATION STARTS, SKIP READING INPUT FILE')
+        endif
         GOTO 4000
       ENDIF
 
       IF (ITIMV.GT.1) THEN
-        CALL EIRENE_LEER(2)
-        CALL EIRENE_MASJ1('ITIMV   ',ITIMV)
-        CALL EIRENE_MASBOX
-     .   ('NEXT TIME CYCLE STARTS, SKIP READING INPUT FILE ')
+        if (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) then
+          CALL EIRENE_LEER(2)
+          CALL EIRENE_MASJ1('ITIMV   ',ITIMV)
+          CALL EIRENE_MASBOX
+     .     ('NEXT TIME CYCLE STARTS, SKIP READING INPUT FILE ')
+        endif
         GOTO 4000
       ENDIF
       TPB1=EIRENE_SECOND_OWN()
@@ -801,7 +805,8 @@ C
 cdr                 continue INPUT.f in case iiter > 1 or itimv>1,
 cdr                 after having skipped all the rest above.
 C
-      if ((iiter.gt.1) .or. (itimv.gt.1)) then
+      if (EIRENE_OUTPUT_LEVEL_ORNL.GE.8.and.
+     .    ((iiter.gt.1).or.(itimv.gt.1))) then
         write (iunout,*) 'iterative or time dep.mode. input 4000'
         write (iunout,*) 'iiter,itimv,nfilel,nfilej,nlshrt13,iprnl'
         write (iunout,*)  iiter,itimv,nfilel,nfilej,nlshrt13,iprnl
@@ -880,7 +885,9 @@ cdr  Yes.
           endif
         END IF
         if (io13.eq.0 .and. ex) then
-          write (iunout,*) 'INPUT.f: '//fort_lc//'13 found'
+          if (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) then
+            write (iunout,*) 'INPUT.f: '//fort_lc//'13 found'
+          endif
         else
           write (iunout,*) 'INPUT.f: '//fort_lc//'13 not found'
         end if
@@ -1286,6 +1293,7 @@ CDR NOTHING IS DONE IN CASE: nfla_virt=0 .and. nrea_virt=0
       use eirmod_comnnl
       use eirmod_comxs
       use eirmod_comusr, only : lgvac, npls_fix
+      use eirmod_cinit, only : EIRENE_OUTPUT_LEVEL_ORNL
       use eirmod_comprt, only : iunout
 
       implicit none
@@ -1303,8 +1311,10 @@ CDR NOTHING IS DONE IN CASE: nfla_virt=0 .and. nrea_virt=0
         CALL EIRENE_EXIT_OWN(1)
       end if
 
-      write (iunout,*) 'replace_stored: data for virt. species '
-      call eirene_masj2('nfla_vi,nrea_vi ',nfla_virt,nrea_virt)
+      IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+        write (iunout,*) 'replace_stored: data for virt. species '
+        call eirene_masj2('nfla_vi,nrea_vi ',nfla_virt,nrea_virt)
+      ENDIF
 
       if ((nfla_virt > 0) .and. .not.allocated(lg_store)) then
         write (iunout,*) 'NO STORED DATA AVAILABLE FOR LGVAC '//

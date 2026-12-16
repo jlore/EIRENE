@@ -1987,11 +1987,15 @@ C  IN CASE OF "SHORT CYCLE" THE PLASMA STATE IS TRANSFERRED VIA COMMON BRAEIR
 C
       IF (IENTRY.EQ.0) THEN
         LSHORT = .FALSE.
-        CALL EIRENE_LEER(1)
-        WRITE (iunout,*) 'IF1COP CALLED'
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+          CALL EIRENE_LEER(1)
+          WRITE (iunout,*) 'IF1COP CALLED'
+        ENDIF
 C  SKIP READING PLASMA, IF NLPLAS
         IF (NLPLAS) THEN
-          WRITE (iunout,*) 'PLASMA DATA EXPECTED ON BRAEIR'
+          IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+            WRITE (iunout,*) 'PLASMA DATA EXPECTED ON BRAEIR'
+          ENDIF
         ELSE
 C
 C  TRANSFER PLASMA PROFILES VIA FORT 31
@@ -1999,7 +2003,9 @@ C
           IF (.NOT.(INDPRO(1).EQ.6.OR.INDPRO(2).EQ.6.OR.INDPRO(3).EQ.6
      .          .OR.INDPRO(4).EQ.6.OR.INDPRO(5).EQ.6)) RETURN
 C
-          WRITE (iunout,*) 'PLASMA DATA EXPECTED ON '//FORT//'31'
+          IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+            WRITE (iunout,*) 'PLASMA DATA EXPECTED ON '//FORT//'31'
+          ENDIF
 C
           OPEN (UNIT=31,ACCESS='SEQUENTIAL',FORM='FORMATTED',ERR=1986)
           REWIND 31
@@ -2098,12 +2104,14 @@ csw
 C
 C  NO INDEX MAPPING REQUIRED, IF NEW TIMESTEP ON SAME PLASMA
 C  BRAEIR NOT MODIFIED SINCE LAST CALL TO IF1COP
-      IF (NCUTB_SAVE.EQ.NCUTL) THEN
-        WRITE (iunout,*) 'NO INDEX MAPPING DONE'
-      ELSE
-        WRITE (iunout,*) 'DO INDEX MAPPING   ', NCUTB_SAVE,NCUTB,NCUTL
+      IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+        IF (NCUTB_SAVE.EQ.NCUTL) THEN
+          WRITE (iunout,*) 'NO INDEX MAPPING DONE'
+        ELSE
+          WRITE (iunout,*) 'DO INDEX MAPPING   ', NCUTB_SAVE,NCUTB,NCUTL
+        ENDIF
+        CALL EIRENE_LEER(1)
       ENDIF
-      CALL EIRENE_LEER(1)
 C
 C  INDEX MAPPING : NDY DIRECTION
 C
@@ -2204,7 +2212,9 @@ C  ADDITIONAL INPUT TALLIES FOR BOUNDARY CONDITIONS
       CALL EIRENE_INDMAP (DELTA_SHEATHYB,DUMMY,NDX,NDY,1,NDXA,NDYA,1,
      .             NCUTB,NCUTL,NPOINT,NPLP)
 c
-      WRITE (iunout,*) 'INDEX MAPPING DONE '
+      IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+        WRITE (iunout,*) 'INDEX MAPPING DONE '
+      ENDIF
 C
  2101 CONTINUE
 C
@@ -2693,7 +2703,9 @@ csw
 
       if(allocated(ixtri).and..not.nltrimesh) then
 csw 04dec2014 collecting normals for B2.5/B2 cells per triangle
-        write(iunout,*) 'IF1COP: collecting normals'
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+          write(iunout,*) 'IF1COP: collecting normals'
+        ENDIF
         if(allocated(plnxtri)) then
           deallocate(plnxtri, plnytri, pplnxtri, pplnytri)
         endif
@@ -3684,8 +3696,10 @@ C
      .            EIRENE_SAVE_TALLIES
 C
       IF (IENTRY.EQ.0) THEN
-        WRITE (iunout,*) 'IF3COP IS CALLED, ISTRAA,ISTRAE'
-        WRITE (iunout,*) ISTRAA,ISTRAE
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+          WRITE (iunout,*) 'IF3COP IS CALLED, ISTRAA,ISTRAE'
+          WRITE (iunout,*) ISTRAA,ISTRAE
+        ENDIF
         LSHORT=.FALSE.
         LSTP3=.TRUE.
         LSTOP=LSTP3
@@ -4335,7 +4349,9 @@ C
 cdr  only one bulk ion species per volume source stratum supported
           IPLS=NSPEZ(ISTRAI)  ! RANGE CHECK FOR IPLS
                               ! ALREADY DONE IN SAMVOL
-          WRITE (IUNOUT,*) 'DIRECT VOL.REC. CONTRIBUTION, IPLS= ',IPLS
+          IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+            WRITE (IUNOUT,*) 'DIRECT VOL.REC. CONTRIBUTION, IPLS= ',IPLS
+          ENDIF
 
           IPLSTI = MPLSTI(IPLS)
           DO 7472 IIRC=1,NPRCI(IPLS)
@@ -4396,23 +4412,27 @@ cdr  mppl_cop is a vectorial tally: par., perp., and diamagn. component
 
             RECTOT = RECTOT + SUMN
 
-            WRITE (iunout,*) 'PARTIAL: IRRC ',IRRC
-            CALL EIRENE_MASR6
-     .           ('SUMN, SUMM_VEC, SUMEI, SUMEE                    ',
-     .             SUMN, SUMM_VEC(0), SUMM_VEC(1), SUMM_VEC(2),
-     .             SUMEI, SUMEE)
+            IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+              WRITE (iunout,*) 'PARTIAL: IRRC ',IRRC
+              CALL EIRENE_MASR6
+     .             ('SUMN, SUMM_VEC, SUMEI, SUMEE                    ',
+     .               SUMN, SUMM_VEC(0), SUMM_VEC(1), SUMM_VEC(2),
+     .               SUMEI, SUMEE)
+            ENDIF
             volSUMN(ISTRAI)=volSUMN(ISTRAI)+SUMN             ! dpc
             volSUMM(0:2,ISTRAI)=volSUMM(0:2,ISTRAI)+SUMM_VEC(0:2)! dr
             volSUMEI(ISTRAI)=volSUMEI(ISTRAI)+SUMEI          ! dpc
             volSUMEE(ISTRAI)=volSUMEE(ISTRAI)+SUMEE          ! dpc
  7472     CONTINUE  !IRRC
 
-          WRITE (iunout,*) 'TOTAL'
-          CALL EIRENE_MASR6
-     .         ('SUMN, SUMM_VEC, SUMEI, SUMEE                    ',
-     .           volSUMN(ISTRAI),   volSUMM(0,ISTRAI),
-     .           volSUMM(1,ISTRAI), volSUMM(2,ISTRAI),
-     .           volSUMEI(ISTRAI),  volSUMEE(ISTRAI))
+          IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+            WRITE (iunout,*) 'TOTAL'
+            CALL EIRENE_MASR6
+     .           ('SUMN, SUMM_VEC, SUMEI, SUMEE                    ',
+     .             volSUMN(ISTRAI),   volSUMM(0,ISTRAI),
+     .             volSUMM(1,ISTRAI), volSUMM(2,ISTRAI),
+     .             volSUMEI(ISTRAI),  volSUMEE(ISTRAI))
+          ENDIF
 cdr
 CC SUMN_OLD=WTOTP ???
           IF (.NOT.LSHORT) SUMN_OLD=RECTOT
@@ -5211,13 +5231,15 @@ CVK SCALING TO MAKE POSSIBLE COMPARISON WITH B2
 
         END IF
 
-        CALL EIRENE_LEER(1)
-        WRITE (iunout,*) 'IF3COP: TOTAL SOURCES P,EI,EE,MOM_VEC: ISTRA='
-     .                   ,ISTRAI
-        WRITE (iunout,'(6E14.6)') sum(SNIS(1:nfla)), SEIS, SEES,
-     .                            sum(SMOS(1:nfla)),
-     .                            sum(SMOS(1*nfl+1:1*nfl+nfla)),
-     .                            sum(SMOS(2*nfl+1:2*nfl+nfla))
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+          CALL EIRENE_LEER(1)
+          WRITE (iunout,*)
+     .      'IF3COP: TOTAL SOURCES P,EI,EE,MOM_VEC: ISTRA=',ISTRAI
+          WRITE (iunout,'(6E14.6)') sum(SNIS(1:nfla)), SEIS, SEES,
+     .                              sum(SMOS(1:nfla)),
+     .                              sum(SMOS(1*nfl+1:1*nfl+nfla)),
+     .                              sum(SMOS(2*nfl+1:2*nfl+nfla))
+        ENDIF
 C
 C   NEXT:
 C   IF LSHORT OR IFIRST.GT.0     : CRITERION TO STOP SHORT CYCLE,
@@ -5378,7 +5400,8 @@ CDR  SHORT CYCLE (IMPLICIT CORRECTION) ONLY, OR FULL MONTE CARLO
 
           DO 7558 IFL=1,NFLA
             TEST=CHPS(IFL)/(SNIS(IFL)+1.D-60)*100.
-            write (iunout,*) ' global change in sni,ifl ',test,ifl
+            IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8)
+     .        write (iunout,*) ' global change in sni,ifl ',test,ifl
             IF (ABS(TEST).GT.CHGP) THEN
               LSTP3=.TRUE.
               LTEST=.FALSE.  ! stop short cycle mode.
@@ -5390,7 +5413,8 @@ CDR  SHORT CYCLE (IMPLICIT CORRECTION) ONLY, OR FULL MONTE CARLO
      .                          ISTRAI,IFL
             ENDIF
             TEST=CHMOS(IFL)/(SMOS(IFL)+1.D-60)*100.
-            write (iunout,*) ' global change in smo,ifl ',test,ifl
+            IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8)
+     .        write (iunout,*) ' global change in smo,ifl ',test,ifl
             IF (ABS(TEST).GT.CHGMOM) THEN
               LSTP3=.TRUE.
               LTEST=.FALSE. ! stop short cycle mode.
@@ -5404,7 +5428,8 @@ CDR  SHORT CYCLE (IMPLICIT CORRECTION) ONLY, OR FULL MONTE CARLO
  7558     CONTINUE
 
           TEST=CHEES/(SEES+1.D-60)*100.
-          write (iunout,*) ' global change in see ',test
+          IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8)
+     .      write (iunout,*) ' global change in see ',test
           IF (ABS(TEST).GT.CHGEE) THEN
             LSTP3=.TRUE.
             LTEST=.FALSE. ! stop short cycle mode.
@@ -5415,7 +5440,8 @@ CDR  SHORT CYCLE (IMPLICIT CORRECTION) ONLY, OR FULL MONTE CARLO
             WRITE (iunout,*) 'STRATUM ISTRAI ',ISTRAI
           ENDIF
           TEST=CHEIS/(SEIS+1.D-60)*100.
-          write (iunout,*) ' global change in sei ',test
+          IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8)
+     .      write (iunout,*) ' global change in sei ',test
           IF (ABS(TEST).GT.CHGEI) THEN
             LSTP3=.TRUE.
             LTEST=.FALSE. ! stop short cycle mode.
@@ -6073,8 +6099,10 @@ C
         SFNIT(I,:)=SFNIT(I,:)*ELCHA
 C
 C
-        WRITE (IUNOUT,*) 'FLUXES TO TARGET NO. ',I
-        WRITE (IUNOUT,8888) (SFNIT(I,IFL),IFL=1,NFL),SFEIT(I),SFEET(I)
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.5) THEN
+          WRITE (IUNOUT,*) 'FLUXES TO TARGET NO. ',I
+          WRITE (IUNOUT,8888) (SFNIT(I,IFL),IFL=1,NFL),SFEIT(I),SFEET(I)
+        ENDIF
 C
         SFEIT(0)=SFEIT(0)+SFEIT(I)
         SFEET(0)=SFEET(0)+SFEET(I)
@@ -6108,9 +6136,11 @@ C
           END DO
         END DO
 C
-        WRITE (IUNOUT,*)
-     .   'RECYCLING SOURCE RATES, POTENTIAL+RAD. EN. ',ISTRA
-        WRITE (IUNOUT,8888) SSN*FLX,SSI*FLX/ELCHA,SSE*FLX/ELCHA
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.5) THEN
+          WRITE (IUNOUT,*)
+     .     'RECYCLING SOURCE RATES, POTENTIAL+RAD. EN. ',ISTRA
+          WRITE (IUNOUT,8888) SSN*FLX,SSI*FLX/ELCHA,SSE*FLX/ELCHA
+        ENDIF
 C
 C  TRENNEN VON RAD. UND POTENTIELLER ENERGY IM ELECTRONENKANAL.
 C  DAZU ABER TEILCHENQUELLE SPEZIESAUFGELOEST NOETIG.
@@ -6204,18 +6234,22 @@ C
         ENDIF
         ALLOCATE(SFETMP(1:NTARGI))
         SFETMP(1:NTARGI)=SFEIT(1:NTARGI)
-        CALL EIRENE_MASRR1 (' TARGETS,EI',SFETMP,NTARGI,5)
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.5)
+     .    CALL EIRENE_MASRR1 (' TARGETS,EI',SFETMP,NTARGI,5)
         SFETMP(1:NTARGI)=SFEET(1:NTARGI)
-        CALL EIRENE_MASRR1 (' TARGETS,EE',SFETMP,NTARGI,5)
-        DO ITARG=1,NTARGI
-          IF (ANY(SFNIT(ITARG,1:NFLA).NE.0.0)) THEN
-            DO IFL=1,NFLA
-              WRITE(iunout,'(1X,A,I3,A,I3,A,ES15.8)')
-     .            'TARGET ', ITARG, ', NI(IFL =',IFL,') ',
-     .             SFNIT(ITARG,IFL)
-            ENDDO
-          ENDIF
-        ENDDO
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.5)
+     .    CALL EIRENE_MASRR1 (' TARGETS,EE',SFETMP,NTARGI,5)
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.5) THEN
+          DO ITARG=1,NTARGI
+            IF (ANY(SFNIT(ITARG,1:NFLA).NE.0.0)) THEN
+              DO IFL=1,NFLA
+                WRITE(iunout,'(1X,A,I3,A,I3,A,ES15.8)')
+     .              'TARGET ', ITARG, ', NI(IFL =',IFL,') ',
+     .               SFNIT(ITARG,IFL)
+              ENDDO
+            ENDIF
+          ENDDO
+        ENDIF
         CALL EIRENE_LEER(1)
         CALL EIRENE_MASR2(' TOTALS, EI,EE  ',SFEIT(0),SFEET(0))
         DO IFL=1,NFLA
@@ -6240,9 +6274,11 @@ C
         WRITE (iunout,*)
      .    'TARGET SHEATH CONTRIBUTIONS, ELECTRONS AND IONS'
         SFETMP(1:NTARGI)=SHEAI(1:NTARGI)
-        CALL EIRENE_MASRR1 (' TARGETS,EI',SFETMP,NTARGI,5)
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.5)
+     .    CALL EIRENE_MASRR1 (' TARGETS,EI',SFETMP,NTARGI,5)
         SFETMP(1:NTARGI)=SHEAE(1:NTARGI)
-        CALL EIRENE_MASRR1 (' TARGETS,EE',SFETMP,NTARGI,5)
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.5)
+     .    CALL EIRENE_MASRR1 (' TARGETS,EE',SFETMP,NTARGI,5)
         DEALLOCATE(SFETMP)
         CALL EIRENE_MASR2('TOTALS,EI,EE    ',SHEAI(0),SHEAE(0))
         CALL EIRENE_LEER(2)

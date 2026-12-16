@@ -18,7 +18,7 @@
       use eirmod_COMPRT
      , , only: IUNOUT, ISTRA
       use eirmod_CINIT
-     , , only: FORT, FORT_LC
+     , , only: FORT, FORT_LC, EIRENE_OUTPUT_LEVEL_ORNL
       IMPLICIT NONE
       PRIVATE
 
@@ -1002,13 +1002,15 @@ C     READ IN THE NUMBER OF TRIANGLES
 
       !c*** print some neutral fluxes across the "non-default" surfaces
 
-      write(hlp_frm,'(a,i3,a)')
-     & '(/16x,2(2x,a8,1x),',3*(natmi+nmoli)+nfla,'(3x,a6,i2))'
-      write(iunout,hlp_frm) '  area','  power',
-     &            ('atflx',i,i=1,natmi),('mlflx',i,i=1,nmoli),
-     &            ('atflxr',i,i=1,natmi),('mlflxr',i,i=1,nmoli),
-     &            ('atflxp',i,i=1,natmi),('mlflxp',i,i=1,nmoli),
-     &            ('plsflx',i,i=1,nfla)
+      if (eirene_output_level_ornl.ge.8) then
+        write(hlp_frm,'(a,i3,a)')
+     &   '(/16x,2(2x,a8,1x),',3*(natmi+nmoli)+nfla,'(3x,a6,i2))'
+        write(iunout,hlp_frm) '  area','  power',
+     &              ('atflx',i,i=1,natmi),('mlflx',i,i=1,nmoli),
+     &              ('atflxr',i,i=1,natmi),('mlflxr',i,i=1,nmoli),
+     &              ('atflxp',i,i=1,natmi),('mlflxp',i,i=1,nmoli),
+     &              ('plsflx',i,i=1,nfla)
+      end if
       do i=1,nstsi
         j=nlim+i
         do k=1,nfla
@@ -1030,36 +1032,40 @@ C     READ IN THE NUMBER OF TRIANGLES
           end do
         end do
 
-        write(hlp_frm,'(a,i3,a)')
-     .   '(a,i4,1p,',2+3*(natmi+nmoli)+nfla,'e11.3)'
-        if (nmoli.gt.0) then
-          if(wldnek(j,0).ne.0.0_DP .or.
-     &       wldna(j,1,0).ne.0.0_DP .or. wldnm(j,1,0).ne.0.0_DP .or.
-     &       wldra(j,1,0).ne.0.0_DP .or. wldrm(j,1,0).ne.0.0_DP .or.
-     &       wldpa(j,1,0).ne.0.0_DP .or. wldpm(j,1,0).ne.0.0_DP .or.
-     &       wldpp(j,1,0).ne.0.0_DP)
-     >        write(iunout,hlp_frm)
-     &          'non-def-surf ',i, 1.0e-4_DP*sarea(j),
-     &               1.0e-6_DP*wldnek(j,0),
-     &              (wldna(j,k,0),k=1,natmi),(wldnm(j,k,0),k=1,nmoli),
-     &              (wldra(j,k,0),k=1,natmi),(wldrm(j,k,0),k=1,nmoli),
-     &              (wldpa(j,k,0),k=1,natmi),(wldpm(j,k,0),k=1,nmoli),
-     &              (wldpp(j,k,0),k=1,nfla)
-        else
-          if(wldnek(j,0).ne.0.0_DP .or.
-     &       wldna(j,1,0).ne.0.0_DP .or. wldra(j,1,0).ne.0.0_DP .or.
-     &       wldpa(j,1,0).ne.0.0_DP .or. wldpp(j,1,0).ne.0.0_DP)
-     >        write(iunout,hlp_frm)
-     &          'non-def-surf ',i, 1.0e-4_DP*sarea(j),
-     &               1.0e-6_DP*wldnek(j,0),
-     &              (wldna(j,k,0),k=1,natmi),(wldra(j,k,0),k=1,natmi),
-     &              (wldpa(j,k,0),k=1,natmi),(wldpp(j,k,0),k=1,nfla)
+        if (eirene_output_level_ornl.ge.8) then
+          write(hlp_frm,'(a,i3,a)')
+     .     '(a,i4,1p,',2+3*(natmi+nmoli)+nfla,'e11.3)'
+          if (nmoli.gt.0) then
+            if(wldnek(j,0).ne.0.0_DP .or.
+     &         wldna(j,1,0).ne.0.0_DP .or. wldnm(j,1,0).ne.0.0_DP .or.
+     &         wldra(j,1,0).ne.0.0_DP .or. wldrm(j,1,0).ne.0.0_DP .or.
+     &         wldpa(j,1,0).ne.0.0_DP .or. wldpm(j,1,0).ne.0.0_DP .or.
+     &         wldpp(j,1,0).ne.0.0_DP)
+     >          write(iunout,hlp_frm)
+     &            'non-def-surf ',i, 1.0e-4_DP*sarea(j),
+     &                 1.0e-6_DP*wldnek(j,0),
+     &                (wldna(j,k,0),k=1,natmi),(wldnm(j,k,0),k=1,nmoli),
+     &                (wldra(j,k,0),k=1,natmi),(wldrm(j,k,0),k=1,nmoli),
+     &                (wldpa(j,k,0),k=1,natmi),(wldpm(j,k,0),k=1,nmoli),
+     &                (wldpp(j,k,0),k=1,nfla)
+          else
+            if(wldnek(j,0).ne.0.0_DP .or.
+     &         wldna(j,1,0).ne.0.0_DP .or. wldra(j,1,0).ne.0.0_DP .or.
+     &         wldpa(j,1,0).ne.0.0_DP .or. wldpp(j,1,0).ne.0.0_DP)
+     >          write(iunout,hlp_frm)
+     &            'non-def-surf ',i, 1.0e-4_DP*sarea(j),
+     &                 1.0e-6_DP*wldnek(j,0),
+     &                (wldna(j,k,0),k=1,natmi),(wldra(j,k,0),k=1,natmi),
+     &                (wldpa(j,k,0),k=1,natmi),(wldpp(j,k,0),k=1,nfla)
+          end if
         end if
       end do
       call eirene_leer(1)
-      write(iunout,*) 'ncutl,ncutb ',ncutl,ncutb
-      write(iunout,'(1x,a,7i6)') 'ndx,ndy,natm,ndxa,ndya,nfla,n1st',
-     &                            ndx,ndy,natm,ndxa,ndya,nfla,n1st
+      IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+        write(iunout,*) 'ncutl,ncutb ',ncutl,ncutb
+        write(iunout,'(1x,a,7i6)') 'ndx,ndy,natm,ndxa,ndya,nfla,n1st',
+     &                              ndx,ndy,natm,ndxa,ndya,nfla,n1st
+      ENDIF
       !c
       !c*** backmapping of 2d arrays for b2
       !c
@@ -2831,8 +2837,10 @@ C INCIDENT ENERGY MINUS REFLECTED ENERGY
      .                                EDENI_INT_B2(JION,0))
         END DO
 
-        WRITE(IUNOUT,*) "WNEUTRALS: UPDATE_INTEGRALS FINISHED"
-        CALL EIRENE_LEER(1)
+        IF (EIRENE_OUTPUT_LEVEL_ORNL.GE.8) THEN
+          WRITE(IUNOUT,*) "WNEUTRALS: UPDATE_INTEGRALS FINISHED"
+          CALL EIRENE_LEER(1)
+        ENDIF
 
       END IF !IF(ISTRA.EQ.0) THEN
       RETURN

@@ -152,6 +152,8 @@ csw 28feb2011 mpi
         call mpi_bcast(ltrigger,1,MPI_LOGICAL,
      .                 0,MPI_COMM_WORLD,ierr_mpi)
       endif
+      call mpi_bcast(eirene_output_level_ornl,1,MPI_INTEGER,
+     .               0,MPI_COMM_WORLD,ierr_mpi)
       call mpi_bcast(lstop,1,MPI_LOGICAL,0,MPI_COMM_WORLD,ierr_mpi)
       call mpi_bcast(ltime,1,MPI_LOGICAL,0,MPI_COMM_WORLD,ierr_mpi)
       call mpi_bcast(deltat,1,MPI_DOUBLE_PRECISION,0,MPI_COMM_WORLD,
