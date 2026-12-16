@@ -9,7 +9,8 @@ C
       use EIRMOD_CPES, only: NPRS
 #endif
       use EIRMOD_COMPRT, only: IUNOUT
-      use EIRMOD_PARMMOD, only: LOUTAPP
+      use EIRMOD_PARMMOD, only: LOUTAPP, IFOFF
+      use EIRMOD_OPENMP, only: EIRENE_INIT_OPENMP, EIRENE_NTHREADS
       use EIRMOD_OPENFILE, only: EIRENE_OPENFILE
 
       implicit none
@@ -23,8 +24,12 @@ C
 #endif
       if (my_pe.ne.0) then
 
+C       Preprocessing uses the thread-zero stream of this MPI rank.
+C       Match the unit and file numbering in EIRENE_EIRENE.
+        CALL EIRENE_INIT_OPENMP
+        IF (EIRENE_NTHREADS > 1) IUNOUT = 200 + IFOFF
         OUTNAME='output.'
-        WRITE (OUTNAME(8:),'(I4.4)') MY_PE
+        WRITE (OUTNAME(8:),'(I4.4)') MY_PE*EIRENE_NTHREADS
         IF ( LOUTAPP ) THEN
           OUTPOS='APPEND'
         ELSE
